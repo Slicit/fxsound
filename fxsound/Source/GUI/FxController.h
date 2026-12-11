@@ -37,6 +37,7 @@ using namespace FxSound;
 class FxMainWindow;
 class FxWindow;
 class FxSystemTrayView;
+class FxTaskbarStrip;
 
 enum ViewType { Lite = 1, Pro = 2 };
 
@@ -152,6 +153,15 @@ public:
 
 	bool isLaunchOnStartup();
 	void setLaunchOnStartup(bool launch_on_startup);
+
+	// Always start hidden in the system tray, whatever state the window was in when FxSound last closed.
+	bool isStartMinimized();
+	void setStartMinimized(bool start_minimized);
+
+	// Compact Preset / Output controls docked on the Windows taskbar (FxTaskbarStrip). Off by default.
+	bool isTaskbarStripEnabled();
+	void setTaskbarStripEnabled(bool enabled);
+	void destroyTaskbarStrip();
 
     bool isHelpTooltipsHidden();
     void setHelpTooltipsHidden(bool status);
@@ -277,6 +287,7 @@ private:
 
 	FxMainWindow* main_window_;
 	FxSystemTrayView* system_tray_view_;
+	std::unique_ptr<FxTaskbarStrip> taskbar_strip_;
 	AudioPassthru* audio_passthru_;
 	DfxDsp dfx_dsp_;
 	FxSound::Settings settings_;

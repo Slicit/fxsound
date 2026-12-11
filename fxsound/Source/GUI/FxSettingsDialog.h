@@ -146,6 +146,8 @@ private:
 		void onGpuRenderToggled();
 
         ToggleButton launch_toggle_;
+        ToggleButton start_minimized_toggle_;
+        ToggleButton taskbar_strip_toggle_;
         ToggleButton hide_help_tips_toggle_;
 		ToggleButton hide_notifications_toggle_;
 		ToggleButton gpu_render_toggle_;
@@ -190,7 +192,7 @@ private:
 	{
 	public:
         static constexpr int WIDTH = 600;
-        static constexpr int HEIGHT = 510;
+        static constexpr int HEIGHT = 600;
 
 		SettingsComponent();
         ~SettingsComponent() = default;

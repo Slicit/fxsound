@@ -336,6 +336,8 @@ void FxSettingsDialog::AudioSettingsPane::mouseExit(const MouseEvent& mouse_even
 FxSettingsDialog::GeneralSettingsPane::GeneralSettingsPane() :
 	SettingsPane("General Preferences"),
 	launch_toggle_(TRANS("Launch on system startup")),
+	start_minimized_toggle_(TRANS("Start minimized to the system tray")),
+	taskbar_strip_toggle_(TRANS("Show preset and output controls on the taskbar")),
 	hide_help_tips_toggle_(TRANS("Hide help tips for audio controls")),
 	hide_notifications_toggle_(TRANS("Hide notifications")),
 	gpu_render_toggle_(TRANS("Use hardware-accelerated graphics")),
@@ -351,6 +353,14 @@ FxSettingsDialog::GeneralSettingsPane::GeneralSettingsPane() :
 	launch_toggle_.setColour(ToggleButton::ColourIds::tickColourId, getLookAndFeel().findColour(TextButton::textColourOnId));
 	launch_toggle_.setColour(ToggleButton::ColourIds::textColourId, getLookAndFeel().findColour(TextButton::textColourOnId));
 	launch_toggle_.setWantsKeyboardFocus(true);
+
+	for (auto* toggle : { &start_minimized_toggle_, &taskbar_strip_toggle_ })
+	{
+		toggle->setMouseCursor(MouseCursor::PointingHandCursor);
+		toggle->setColour(ToggleButton::ColourIds::tickColourId, getLookAndFeel().findColour(TextButton::textColourOnId));
+		toggle->setColour(ToggleButton::ColourIds::textColourId, getLookAndFeel().findColour(TextButton::textColourOnId));
+		toggle->setWantsKeyboardFocus(true);
+	}
 	
 	hide_help_tips_toggle_.setMouseCursor(MouseCursor::PointingHandCursor);
     hide_help_tips_toggle_.setColour(ToggleButton::ColourIds::tickColourId, getLookAndFeel().findColour(TextButton::textColourOnId));
@@ -399,6 +409,12 @@ FxSettingsDialog::GeneralSettingsPane::GeneralSettingsPane() :
 	launch_toggle_.setToggleState(FxController::getInstance().isLaunchOnStartup(), NotificationType::dontSendNotification);
 	launch_toggle_.onClick = [this]() { FxController::getInstance().setLaunchOnStartup(launch_toggle_.getToggleState()); };
 
+	start_minimized_toggle_.setToggleState(FxController::getInstance().isStartMinimized(), NotificationType::dontSendNotification);
+	start_minimized_toggle_.onClick = [this]() { FxController::getInstance().setStartMinimized(start_minimized_toggle_.getToggleState()); };
+
+	taskbar_strip_toggle_.setToggleState(FxController::getInstance().isTaskbarStripEnabled(), NotificationType::dontSendNotification);
+	taskbar_strip_toggle_.onClick = [this]() { FxController::getInstance().setTaskbarStripEnabled(taskbar_strip_toggle_.getToggleState()); };
+
     hide_help_tips_toggle_.setToggleState(FxController::getInstance().isHelpTooltipsHidden(), NotificationType::dontSendNotification);
     hide_help_tips_toggle_.onClick = [this]() { FxController::getInstance().setHelpTooltipsHidden(hide_help_tips_toggle_.getToggleState()); };
 	
@@ -411,11 +427,10 @@ FxSettingsDialog::GeneralSettingsPane::GeneralSettingsPane() :
 	language_switch_.setSelectedLanguage(FxController::getInstance().getLanguage());
 	language_switch_.onLanguageChanged = [](String language_code) { FxController::getInstance().setLanguage(language_code); };
 
-	auto os = SystemStats::getOperatingSystemType();
-	if (os == SystemStats::OperatingSystemType::Windows7)
-	{
-		addAndMakeVisible(&launch_toggle_);
-	}
+	// Upstream shows this only on Windows 7; it works the same on 10 and 11.
+	addAndMakeVisible(&launch_toggle_);
+	addAndMakeVisible(&start_minimized_toggle_);
+	addAndMakeVisible(&taskbar_strip_toggle_);
 	
 	addAndMakeVisible(&hide_help_tips_toggle_);
 	addAndMakeVisible(&hide_notifications_toggle_);
@@ -444,7 +459,11 @@ void FxSettingsDialog::GeneralSettingsPane::resized()
 	if (launch_toggle_.isVisible())
 	{
 		launch_toggle_.setBounds(X_MARGIN, y, getWidth() - X_MARGIN, TOGGLE_BUTTON_HEIGHT);
-		y = launch_toggle_.getBottom() + 20;
+		y = launch_toggle_.getBottom() + 10;
+		start_minimized_toggle_.setBounds(X_MARGIN, y, getWidth() - X_MARGIN, TOGGLE_BUTTON_HEIGHT);
+		y = start_minimized_toggle_.getBottom() + 10;
+		taskbar_strip_toggle_.setBounds(X_MARGIN, y, getWidth() - X_MARGIN, TOGGLE_BUTTON_HEIGHT);
+		y = taskbar_strip_toggle_.getBottom() + 20;
 	}
 
     hide_help_tips_toggle_.setBounds(X_MARGIN, y, getWidth() - X_MARGIN, TOGGLE_BUTTON_HEIGHT);
@@ -481,6 +500,8 @@ void FxSettingsDialog::GeneralSettingsPane::paint(Graphics& g)
 void FxSettingsDialog::GeneralSettingsPane::setText()
 {
     launch_toggle_.setButtonText(TRANS("Launch on system startup"));
+    start_minimized_toggle_.setButtonText(TRANS("Start minimized to the system tray"));
+    taskbar_strip_toggle_.setButtonText(TRANS("Show preset and output controls on the taskbar"));
     hide_help_tips_toggle_.setButtonText(TRANS("Hide help tips for audio controls"));
 	hide_notifications_toggle_.setButtonText(TRANS("Hide notifications"));
 	gpu_render_toggle_.setButtonText(TRANS("Use hardware-accelerated graphics"));

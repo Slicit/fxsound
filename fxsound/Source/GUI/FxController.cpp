@@ -22,6 +22,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include "FxController.h"
 #include "FxMainWindow.h"
 #include "FxSystemTrayView.h"
+#include "FxTaskbarStrip.h"
 #include "FxMessage.h"
 #include "FxLanguage.h"
 #include "../Utils/SysInfo/SysInfo.h"
@@ -536,8 +537,10 @@ void FxController::applyConfig(const String& commandline)
 		settings_.setBool("run_minimized", true);
 		hideMainWindow();
 	}
-	else
+	else if (commandline.trim().isEmpty())
 	{
+		// Only a plain second launch (e.g. the desktop shortcut) opens the window. Commands such as
+		// --preset or --output change settings without popping the window up.
 		showMainWindow();
 	}
 
@@ -787,13 +790,23 @@ void FxController::init(FxMainWindow* main_window, FxSystemTrayView* system_tray
 
 		survey_tip_ = !settings_.getBool("survey_displayed");
 
-		if (!settings_.getBool("run_minimized"))
+		// "Start minimized" wins over the remembered window state (which an update also resets).
+		if (!settings_.getBool("run_minimized") && !isStartMinimized())
 		{
 			showMainWindow();
 		}
 		else
 		{
+			if (isStartMinimized())
+			{
+				minimize_tip_ = false; // the user chose this; no "FxSound in system tray" toast on every start
+			}
 			hideMainWindow();
+		}
+
+		if (isTaskbarStripEnabled())
+		{
+			taskbar_strip_ = std::make_unique<FxTaskbarStrip>();
 		}
 
 		auto power = FxModel::getModel().getPowerState();
@@ -2890,6 +2903,39 @@ void FxController::setLaunchOnStartup(bool launch_on_startup)
 	}
 
 	RegCloseKey(hkey);
+}
+
+bool FxController::isStartMinimized()
+{
+	return settings_.getBool("start_minimized");
+}
+
+void FxController::setStartMinimized(bool start_minimized)
+{
+	settings_.setBool("start_minimized", start_minimized);
+}
+
+bool FxController::isTaskbarStripEnabled()
+{
+	return settings_.getBool("taskbar_strip");
+}
+
+void FxController::setTaskbarStripEnabled(bool enabled)
+{
+	settings_.setBool("taskbar_strip", enabled);
+	if (enabled && taskbar_strip_ == nullptr)
+	{
+		taskbar_strip_ = std::make_unique<FxTaskbarStrip>();
+	}
+	else if (!enabled)
+	{
+		destroyTaskbarStrip();
+	}
+}
+
+void FxController::destroyTaskbarStrip()
+{
+	taskbar_strip_.reset();
 }
 
 void FxController::registerHotkeys()

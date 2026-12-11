@@ -108,6 +108,7 @@ public:
             // destructor chain rather than after static destructors have already run.
             disconnectUiaProviders("before window teardown");
 
+            FxController::getInstance().destroyTaskbarStrip();
             system_tray_view_.reset();
 
             main_window_.reset(); // (deletes our window)
